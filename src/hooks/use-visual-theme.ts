@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createElement,
   createContext,
   useCallback,
   useContext,
@@ -87,11 +88,7 @@ export function VisualThemeProvider({ children }: { children: ReactNode }) {
     [mode, themeClassName, toggleMode],
   );
 
-  return (
-    <VisualThemeContext.Provider value={value}>
-      {children}
-    </VisualThemeContext.Provider>
-  );
+  return createElement(VisualThemeContext.Provider, { value }, children);
 }
 
 export function useVisualTheme() {
