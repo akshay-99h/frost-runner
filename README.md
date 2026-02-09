@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frost Runner (Snowflake Buildathon)
 
-## Getting Started
+Infinite runner game built with Next.js App Router + TypeScript + Tailwind + shadcn UI components (WarcraftCN-compatible design system).
 
-First, run the development server:
+Core loop:
+- Player jumps to dodge obstacles and collect shards.
+- Game events are streamed to an Express API.
+- API serves analytics summary and per-player difficulty config.
 
+## Stack
+- Frontend: Next.js `16.1.6`, React `19`, App Router, Tailwind v4
+- UI: shadcn component setup
+- Backend: Express + Zod validation
+- Analytics target: Snowflake (schema in `snowflake/schema.sql`)
+
+## Run Locally
+1. Copy env values:
+```bash
+cp .env.example .env.local
+```
+2. Start Next.js app:
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+3. Open [http://localhost:3000](http://localhost:3000)
+
+Optional: run the standalone Express API for local backend testing:
+```bash
+npm run server:dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Default API URL is `/api` via `NEXT_PUBLIC_EVENTS_API_URL` (Next.js route handlers).
+Snowflake shared dashboard URL is loaded from `NEXT_PUBLIC_SNOWFLAKE_DASHBOARD_URL`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes
+- `/` - Frost Runner game
+- `/analytics` - Snowflake dashboard link + API summary cards
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## API Endpoints
+- `GET /api/health`
+- `POST /api/events` (batched game events)
+- `GET /api/difficulty-config?playerId=...`
+- `GET /api/analytics/summary`
 
-## Learn More
+## Event Types
+- `run_start`
+- `jump`
+- `collision`
+- `speed_level_change`
+- `shard_collect`
+- `run_end`
 
-To learn more about Next.js, take a look at the following resources:
+## Snowflake
+Use `snowflake/schema.sql` to create starter tables:
+- `GAME_EVENTS`
+- `RUN_SUMMARY`
+- `DIFFICULTY_CONFIG`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Current backend stores events in memory for quick iteration; wire `POST /events` to Snowflake ingestion next.
