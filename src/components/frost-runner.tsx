@@ -1272,6 +1272,15 @@ export function FrostRunner() {
       : pendingEvents > 0
         ? `buffering ${pendingEvents}`
         : "live";
+  const telemetryTileClass = isCyberpunk
+    ? "stat-tile border-3 border-black bg-[#0f1d3c] text-[#e8fcff] shadow-[2px_2px_0_0_#111]"
+    : "stat-tile border-3 border-black bg-white text-black shadow-[2px_2px_0_0_#111]";
+  const adaptiveTileClass = isCyberpunk
+    ? "stat-tile border-3 border-black bg-[#11203d] text-[#d6f8ff] shadow-[2px_2px_0_0_#111]"
+    : "stat-tile border-3 border-black bg-white text-black shadow-[2px_2px_0_0_#111]";
+  const runtimeNoteTileClass = isCyberpunk
+    ? "stat-tile border-3 border-black bg-[#102743] text-[#d2fff7] shadow-[2px_2px_0_0_#111]"
+    : "stat-tile border-3 border-black bg-white text-black shadow-[2px_2px_0_0_#111]";
 
   return (
     <div
@@ -1556,19 +1565,19 @@ export function FrostRunner() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="stat-tile border-3 border-black bg-white p-2 shadow-[3px_3px_0_0_#111]">
+                  <div className={`${telemetryTileClass} p-2 shadow-[3px_3px_0_0_#111]`}>
                     <p className="text-[10px] font-black uppercase tracking-[0.14em]">
                       Synced
                     </p>
                     <p className="text-lg font-black">{syncedEvents}</p>
                   </div>
-                  <div className="stat-tile border-3 border-black bg-white p-2 shadow-[3px_3px_0_0_#111]">
+                  <div className={`${telemetryTileClass} p-2 shadow-[3px_3px_0_0_#111]`}>
                     <p className="text-[10px] font-black uppercase tracking-[0.14em]">
                       Queued
                     </p>
                     <p className="text-lg font-black">{pendingEvents}</p>
                   </div>
-                  <div className="stat-tile border-3 border-black bg-white p-2 shadow-[3px_3px_0_0_#111]">
+                  <div className={`${telemetryTileClass} p-2 shadow-[3px_3px_0_0_#111]`}>
                     <p className="text-[10px] font-black uppercase tracking-[0.14em]">
                       Runs
                     </p>
@@ -1576,7 +1585,7 @@ export function FrostRunner() {
                       {summary?.totalRuns ?? 0}
                     </p>
                   </div>
-                  <div className="stat-tile border-3 border-black bg-white p-2 shadow-[3px_3px_0_0_#111]">
+                  <div className={`${telemetryTileClass} p-2 shadow-[3px_3px_0_0_#111]`}>
                     <p className="text-[10px] font-black uppercase tracking-[0.14em]">
                       Last Run
                     </p>
@@ -1590,7 +1599,7 @@ export function FrostRunner() {
                   {eventCounts.map(({ eventType, count }) => (
                     <div
                       key={eventType}
-                      className="stat-tile flex items-center justify-between border-3 border-black bg-white px-2 py-1.5 text-xs font-semibold shadow-[2px_2px_0_0_#111]"
+                      className={`${telemetryTileClass} flex items-center justify-between px-2 py-1.5 text-xs font-semibold`}
                     >
                       <span className="font-black uppercase tracking-[0.1em]">
                         {eventType.replaceAll("_", " ")}
@@ -1600,7 +1609,9 @@ export function FrostRunner() {
                   ))}
                 </div>
 
-                <div className="stat-tile border-3 border-black bg-white p-2 text-xs font-bold uppercase tracking-[0.08em] shadow-[2px_2px_0_0_#111]">
+                <div
+                  className={`${telemetryTileClass} p-2 text-xs font-bold uppercase tracking-[0.08em]`}
+                >
                   <p>Top failure bucket</p>
                   <p className="mt-1 text-sm font-black">
                     {summary?.topFailureBucket ?? "No collisions yet"}
@@ -1608,7 +1619,7 @@ export function FrostRunner() {
                 </div>
 
                 {syncError ? (
-                  <div className="stat-tile border-3 border-black bg-[#ff6b58] p-2 text-xs font-black uppercase tracking-[0.08em] shadow-[2px_2px_0_0_#111]">
+                  <div className="stat-tile border-3 border-black bg-[#ff6b58] p-2 text-xs font-black uppercase tracking-[0.08em] text-black shadow-[2px_2px_0_0_#111]">
                     <p className="flex items-center gap-2">
                       <TriangleAlert className="size-4" />
                       {syncError}
@@ -1634,36 +1645,34 @@ export function FrostRunner() {
                   Segment-aware difficulty generated from run history.
                 </CardDescription>
               </CardHeader>
-              <CardContent
-                className={`space-y-3 text-sm font-black uppercase tracking-[0.08em] ${isCyberpunk ? "text-[#e7faff]" : ""}`}
-              >
-                <div className="stat-tile border-3 border-black bg-white p-2 shadow-[2px_2px_0_0_#111]">
+              <CardContent className="space-y-3 text-sm font-black uppercase tracking-[0.08em]">
+                <div className={`${adaptiveTileClass} p-2`}>
                   <p>Base Speed</p>
                   <p className="mt-1 text-base">
                     {activeConfig.baseSpeed.toFixed(2)}
                   </p>
                 </div>
-                <div className="stat-tile border-3 border-black bg-white p-2 shadow-[2px_2px_0_0_#111]">
+                <div className={`${adaptiveTileClass} p-2`}>
                   <p>Ramp Distance</p>
                   <p className="mt-1 text-base">
                     {activeConfig.speedRampDistance}m
                   </p>
                 </div>
-                <div className="stat-tile border-3 border-black bg-white p-2 shadow-[2px_2px_0_0_#111]">
+                <div className={`${adaptiveTileClass} p-2`}>
                   <p>Obstacle Spawn Window</p>
                   <p className="mt-1 text-base">
                     {activeConfig.obstacleSpawnMinMs}ms -{" "}
                     {activeConfig.obstacleSpawnMaxMs}ms
                   </p>
                 </div>
-                <div className="stat-tile border-3 border-black bg-white p-2 shadow-[2px_2px_0_0_#111]">
+                <div className={`${adaptiveTileClass} p-2`}>
                   <p>Shard Spawn Window</p>
                   <p className="mt-1 text-base">
                     {activeConfig.shardSpawnMinMs}ms -{" "}
                     {activeConfig.shardSpawnMaxMs}ms
                   </p>
                 </div>
-                <div className="stat-tile border-3 border-black bg-white p-2 shadow-[2px_2px_0_0_#111]">
+                <div className={`${adaptiveTileClass} p-2`}>
                   <p>Obstacle Height Scale</p>
                   <p className="mt-1 text-base">
                     {activeConfig.obstacleHeightScale.toFixed(2)}
@@ -1683,16 +1692,14 @@ export function FrostRunner() {
                   {isCyberpunk ? "Runtime Notes" : "UX Notes"}
                 </CardTitle>
               </CardHeader>
-              <CardContent
-                className={`space-y-2 text-xs font-black uppercase tracking-[0.08em] ${isCyberpunk ? "text-[#d2f7ff]" : ""}`}
-              >
-                <p className="stat-tile border-3 border-black bg-white p-2 shadow-[2px_2px_0_0_#111]">
+              <CardContent className="space-y-2 text-xs font-black uppercase tracking-[0.08em]">
+                <p className={`${runtimeNoteTileClass} p-2`}>
                   Buffered jump avoids missed taps under load.
                 </p>
-                <p className="stat-tile border-3 border-black bg-white p-2 shadow-[2px_2px_0_0_#111]">
+                <p className={`${runtimeNoteTileClass} p-2`}>
                   Auto-pause triggers when tab loses focus.
                 </p>
-                <p className="stat-tile border-3 border-black bg-white p-2 shadow-[2px_2px_0_0_#111]">
+                <p className={`${runtimeNoteTileClass} p-2`}>
                   {apiOnline
                     ? "Telemetry endpoint reachable."
                     : "Backend offline. Events remain queued."}
