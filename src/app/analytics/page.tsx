@@ -4,7 +4,6 @@ import {
   Activity,
   ArrowLeft,
   BarChart3,
-  ExternalLink,
   Gauge,
   Snowflake,
   Wifi,
@@ -25,7 +24,6 @@ import { useVisualTheme } from "@/hooks/use-visual-theme";
 import type { AnalyticsSummary, GameEventType } from "@/lib/game-events";
 
 const API_URL = process.env.NEXT_PUBLIC_EVENTS_API_URL ?? "/api";
-const DASHBOARD_URL = process.env.NEXT_PUBLIC_SNOWFLAKE_DASHBOARD_URL ?? "";
 
 const brutalCardClass =
   "game-panel cyber-card rounded-none border-4 border-black shadow-[8px_8px_0_0_#111]";
@@ -161,6 +159,18 @@ export default function AnalyticsPage() {
       })),
     [summary],
   );
+  const timelineRows = useMemo(
+    () => (summary?.timeline ?? []).slice(-12),
+    [summary],
+  );
+  const timelineMaxCount = useMemo(
+    () => Math.max(1, ...timelineRows.map((point) => point.eventCount)),
+    [timelineRows],
+  );
+  const leaderboardRows = useMemo(
+    () => (summary?.leaderboard ?? []).slice(0, 5),
+    [summary],
+  );
 
   return (
     <main
@@ -195,9 +205,8 @@ export default function AnalyticsPage() {
               <p
                 className={`max-w-3xl text-sm font-semibold md:text-base ${isCyberpunk ? "text-[#c7f7ff]" : ""}`}
               >
-                Snowflake blocks iframe embedding for your account policy, so
-                this page uses Next.js cards and opens the dashboard in a new
-                tab.
+                Live telemetry rolls into these cards from the Next.js summary
+                endpoint.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -289,6 +298,44 @@ export default function AnalyticsPage() {
                 ))}
               </div>
 
+              {timelineRows.length > 0 ? (
+                <div className="space-y-2 rounded-xl border-3 border-black p-2 shadow-[2px_2px_0_0_#111]">
+                  <p className="text-xs font-black uppercase tracking-[0.1em]">
+                    Activity Timeline (Last 60m)
+                  </p>
+                  <div className="space-y-1.5">
+                    {timelineRows.map((point) => {
+                      const date = new Date(point.timeBucket);
+                      const label = Number.isNaN(date.getTime())
+                        ? point.timeBucket
+                        : date.toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          });
+                      const width = Math.max(
+                        6,
+                        Math.round((point.eventCount / timelineMaxCount) * 100),
+                      );
+
+                      return (
+                        <div key={point.timeBucket} className="space-y-1">
+                          <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[0.08em]">
+                            <span>{label}</span>
+                            <span>{point.eventCount}</span>
+                          </div>
+                          <div className="h-2 border border-black bg-black/20">
+                            <div
+                              className={`h-full ${isCyberpunk ? "bg-[#2ef3ff]" : "bg-black"}`}
+                              style={{ width: `${width}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
               {error ? (
                 <div className="stat-tile border-3 border-black bg-[#ff6b58] p-2 text-xs font-black uppercase tracking-[0.08em] shadow-[2px_2px_0_0_#111]">
                   <p className="flex items-center gap-2">
@@ -310,55 +357,38 @@ export default function AnalyticsPage() {
           </Card>
 
           <div className="space-y-6">
-            <Card
-              className={`${brutalCardClass} ${isCyberpunk ? "bg-[#17052c]" : "bg-[#ff6b58]"}`}
-            >
-              <CardHeader>
-                <CardTitle
-                  className={`flex items-center gap-2 text-xl font-black uppercase tracking-[0.08em] ${isCyberpunk ? "text-[#f3ffff]" : ""}`}
-                >
-                  <BarChart3 className="size-5" />
-                  Snowflake Dashboard
-                </CardTitle>
-                <CardDescription
-                  className={`font-semibold ${isCyberpunk ? "text-[#ffd7ff]" : "text-black"}`}
-                >
-                  Open the shared Snowflake dashboard in a separate tab.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {DASHBOARD_URL ? (
-                  <>
-                    <div
-                      className={`stat-tile border-3 border-black p-2 text-xs shadow-[2px_2px_0_0_#111] ${isCyberpunk ? "bg-[#290845] text-[#ffd8ff]" : "bg-white text-black"}`}
-                    >
-                      <p className="font-black uppercase tracking-[0.12em]">
-                        Shared Link
-                      </p>
-                      <p className="mt-1 break-all text-xs font-black normal-case tracking-normal">
-                        {DASHBOARD_URL}
-                      </p>
-                    </div>
-                    <Button
-                      asChild
-                      className={`${brutalButtonClass} ${isCyberpunk ? "bg-[#2ef3ff] text-[#02040c]" : "bg-black text-white"} w-full sm:w-fit`}
-                    >
-                      <a href={DASHBOARD_URL} target="_blank" rel="noreferrer">
-                        <ExternalLink className="mr-1.5 size-4" />
-                        Open Dashboard
-                      </a>
-                    </Button>
-                  </>
-                ) : (
-                  <div
-                    className={`stat-tile border-3 border-black p-2 text-xs font-black uppercase tracking-[0.08em] shadow-[2px_2px_0_0_#111] ${isCyberpunk ? "bg-[#290845] text-[#ffd8ff]" : "bg-white text-black"}`}
+            {leaderboardRows.length > 0 ? (
+              <Card
+                className={`${brutalCardClass} ${isCyberpunk ? "bg-[#042029]" : "bg-[#45ff8f]"}`}
+              >
+                <CardHeader>
+                  <CardTitle
+                    className={`flex items-center gap-2 text-xl font-black uppercase tracking-[0.08em] ${isCyberpunk ? "text-[#f3ffff]" : ""}`}
                   >
-                    Set <code>NEXT_PUBLIC_SNOWFLAKE_DASHBOARD_URL</code> in
-                    environment variables.
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                    <Gauge className="size-5" />
+                    Top Pilots
+                  </CardTitle>
+                  <CardDescription
+                    className={`font-semibold ${isCyberpunk ? "text-[#c7f7ff]" : "text-black"}`}
+                  >
+                    Live ranking from Snowflake event totals.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {leaderboardRows.map((row, index) => (
+                    <div
+                      key={`${row.playerId}-${index}`}
+                      className={`stat-tile flex items-center justify-between border-3 border-black px-2 py-1.5 text-xs font-black shadow-[2px_2px_0_0_#111] ${isCyberpunk ? "bg-[#0b2a36] text-[#d8fbff]" : "bg-white text-black"}`}
+                    >
+                      <span className="truncate uppercase tracking-[0.08em]">
+                        #{index + 1} {row.playerId}
+                      </span>
+                      <span>{Math.round(row.totalValue)}</span>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            ) : null}
 
             <Card
               className={`${brutalCardClass} ${isCyberpunk ? "bg-[#0a2e2b]" : "bg-[#45ff8f]"}`}
@@ -375,11 +405,10 @@ export default function AnalyticsPage() {
                 className={`space-y-2 text-xs font-black uppercase tracking-[0.08em] ${isCyberpunk ? "text-[#d2fff7]" : ""}`}
               >
                 <p className="stat-tile border-3 border-black bg-white p-2 text-black shadow-[2px_2px_0_0_#111]">
-                  Dashboard opens in a new tab to avoid Snowflake CSP frame
-                  errors.
+                  Analytics are rendered directly in this page from API data.
                 </p>
                 <p className="stat-tile border-3 border-black bg-white p-2 text-black shadow-[2px_2px_0_0_#111]">
-                  Use Vercel env vars for API URL and dashboard URL.
+                  Use Vercel env vars for API URL and Snowflake credentials.
                 </p>
               </CardContent>
             </Card>

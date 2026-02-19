@@ -81,4 +81,20 @@ export type AnalyticsSummary = {
   TOTAL_RUNS: number;
   AVG_DISTANCE: number;
   AVG_SHARDS: number;
+  kpis?: {
+    eventsLast5m: number;
+    activePlayers2m: number;
+    avgValue30m: number;
+    maxValue30m: number;
+  };
+  timeline?: Array<{
+    timeBucket: string;
+    eventCount: number;
+  }>;
+  leaderboard?: Array<{
+    playerId: string;
+    totalValue: number;
+    eventCount: number;
+  }>;
+  source?: "snowflake" | "memory";
 };

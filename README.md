@@ -4,13 +4,13 @@ Infinite runner game built with Next.js App Router + TypeScript + Tailwind + sha
 
 Core loop:
 - Player jumps to dodge obstacles and collect shards.
-- Game events are streamed to an Express API.
+- Game events are sent to Next.js route handlers.
 - API serves analytics summary and per-player difficulty config.
 
 ## Stack
 - Frontend: Next.js `16.1.6`, React `19`, App Router, Tailwind v4
 - UI: shadcn component setup
-- Backend: Express + Zod validation
+- Backend: Next.js route handlers + Zod validation
 - Analytics target: Snowflake (schema in `snowflake/schema.sql`)
 
 ## Run Locally
@@ -30,11 +30,10 @@ npm run server:dev
 ```
 
 Default API URL is `/api` via `NEXT_PUBLIC_EVENTS_API_URL` (Next.js route handlers).
-Snowflake shared dashboard URL is loaded from `NEXT_PUBLIC_SNOWFLAKE_DASHBOARD_URL`.
 
 ## Routes
 - `/` - Frost Runner game
-- `/analytics` - Snowflake dashboard link + API summary cards
+- `/analytics` - API summary cards
 
 ## API Endpoints
 - `GET /api/health`
@@ -56,4 +55,13 @@ Use `snowflake/schema.sql` to create starter tables:
 - `RUN_SUMMARY`
 - `DIFFICULTY_CONFIG`
 
-Current backend stores events in memory for quick iteration; wire `POST /events` to Snowflake ingestion next.
+Set these server env vars to enable direct Snowflake SDK ingestion/query:
+- `SNOWFLAKE_ACCOUNT`
+- `SNOWFLAKE_USER`
+- `SNOWFLAKE_PASSWORD`
+- `SNOWFLAKE_ROLE` (optional)
+- `SNOWFLAKE_WAREHOUSE` (optional, default `SNOW_GAMES_WH`)
+- `SNOWFLAKE_DATABASE` (optional, default `SNOW_GAMES_DB`)
+- `SNOWFLAKE_SCHEMA` (optional, default `TELEMETRY`)
+
+If Snowflake env vars are absent, the app falls back to in-memory analytics.
