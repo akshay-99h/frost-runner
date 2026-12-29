@@ -1,12 +1,8 @@
 import type { NextConfig } from "next";
 
-const workspaceRoot = process.cwd();
-
-const nextConfig: NextConfig = {
-  outputFileTracingRoot: workspaceRoot,
-  turbopack: {
-    root: workspaceRoot,
-  },
+const config: NextConfig = {
+  turbopack: { root: process.cwd() },
+  outputFileTracingRoot: process.cwd(),
+  poweredByHeader: false,
 };
-
-export default nextConfig;
+export default config;
